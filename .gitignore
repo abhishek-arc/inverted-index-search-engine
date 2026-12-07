@@ -1,0 +1,19 @@
+# Compiled binaries and build directories
+build/
+*.exe
+*.out
+*.o
+*.obj
+search_engine
+unit_tests
+benchmark
+unit_tests_asan
+
+# Test outputs
+tests/*/actual_output.txt
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

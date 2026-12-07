@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and run Make test suite
+        run: make test
+
+      - name: Run AddressSanitizer & UndefinedBehaviorSanitizer
+        run: make asan
+
+      - name: Run benchmark smoke test
+        run: |
+          make bench
+          ./benchmark 200 100 100
+
+      - name: Build and test with CMake
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+          ctest --test-dir build --output-on-failure

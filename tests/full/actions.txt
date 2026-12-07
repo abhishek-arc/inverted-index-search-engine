@@ -1,0 +1,36 @@
+addPage stack_datastructure_wiki
+addPage stack_cprogramming
+addPage stack_oracle
+addPage stackoverflow
+addPage stacklighting
+addPage stackmagazine
+addPage stacks_and_queues
+addPage cmu_stack
+addPage studytonight
+addPage auckland_stack
+addPage geeks_quiz
+addPage references
+addPage stack_oracle
+queryFindPagesWhichContainWord stack
+queryFindPagesWhichContainWord Stacks
+queryFindPositionsOfWordInAPage stack stack_datastructure_wiki
+queryFindPositionsOfWordInAPage data cmu_stack
+queryFindPositionsOfWordInAPage application geeks_quiz
+queryFindPagesWhichContainAllWords data structure first
+queryFindPagesWhichContainAllWords push pop top
+queryFindPagesWhichContainAllWords stack banana
+queryFindPagesWhichContainAnyOfTheseWords stack data structure first
+queryFindPagesWhichContainAnyOfTheseWords lifo jdk
+queryFindPagesWhichContainAnyOfTheseWords banana mango
+queryFindPagesWhichContainPhrase data structure
+queryFindPagesWhichContainPhrase data structures
+queryFindPagesWhichContainPhrase last in first out
+queryFindPagesWhichContainPhrase abstract data type
+queryFindPagesWhichContainPhrase stack data structure
+queryFindPagesWhichContainPhrase top stack
+queryFindPagesWhichContainPhrase push pop
+queryFindPagesWhichContainPhrase linked list
+queryFindPagesWhichContainWord c++
+queryFindPagesWhichContainWord lifo
+queryFindPagesWhichContainWord applications
+foo bar
