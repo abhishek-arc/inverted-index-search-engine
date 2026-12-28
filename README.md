@@ -11,12 +11,12 @@ All core indexing and ranking structures are implemented from scratch without ST
 | Component | Implementation | Role & Complexity |
 |---|---|---|
 | `MyLinkedList<T>` | Singly linked list with Rule-of-Five move semantics | $O(1)$ head/tail insertion, $O(n)$ search/removal |
-| `MySet<X>` | Deduplicated set supporting `unionWith` & `intersection` | $O(n)$ insert/lookup, $O(n \cdot m)$ set operations |
+| `MySet<X>` | Deduplicated set supporting `unionWith` & `intersection` | $O(n)$ insert/lookup, $O(n \cdot m)$ intersection, $O((n+m)^2)$ union |
 | `AVLTree` | Height-balanced BST (LL/LR/RL/RR rotations) | $O(\log n)$ insert and $O(\log n)$ `findByTermIndex` lookup |
 | `WordEntry` | Maps a normalized term to its `AVLTree` of `Position`s | Stores both `wordIndex` (all tokens) and `termIndex` (non-connectors) |
 | `MyHashTable` | Separate chaining with base-31 rolling hash & auto-rehash (load $\le 0.75$) | $O(1)$ average word lookup/insertion |
-| `PageIndex` & `PageEntry` | Per-document tokenizer, stop-word filter, and index | $O(L)$ indexing for a document of $L$ tokens |
-| `InvertedPageIndex` | Corpus-wide index (`word -> (page, position)`) | $O(1)$ term lookup, $O(\log n)$ per-candidate phrase verification |
+| `PageIndex` & `PageEntry` | Per-document tokenizer, stop-word filter, and index | $O(L \log P)$ to index a document of $L$ tokens, where $P$ is the most positions stored for any one word |
+| `InvertedPageIndex` | Corpus-wide index (`word -> (page, position)`) | $O(1)$ average term lookup, $O(\log n)$ per next-word lookup in a phrase |
 | `MySort` | Stable merge sort over `SearchResult` | $O(D \log D)$ decreasing-relevance ranking with alphabetical tie-breaking |
 
 ### Text Normalization & Phrase Semantics
