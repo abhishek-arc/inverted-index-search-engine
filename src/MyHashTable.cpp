@@ -1,5 +1,7 @@
 #include "MyHashTable.h"
 
+using namespace std;
+
 MyHashTable::MyHashTable() : buckets(INITIAL_CAPACITY), count(0) {}
 
 MyHashTable::~MyHashTable() {
@@ -8,14 +10,14 @@ MyHashTable::~MyHashTable() {
     }
 }
 
-int MyHashTable::getHashIndex(const std::string& str) const {
+int MyHashTable::getHashIndex(const string& str) const {
     unsigned long long h = 0;
     for (unsigned char c : str) h = h * 31 + c;
     return static_cast<int>(h % buckets.size());
 }
 
 void MyHashTable::rehash() {
-    std::vector<MyLinkedList<WordEntry*>> old;
+    vector<MyLinkedList<WordEntry*>> old;
     old.swap(buckets);
     buckets.assign(old.size() * 2 + 1, MyLinkedList<WordEntry*>());
     for (MyLinkedList<WordEntry*>& chain : old) {
@@ -23,7 +25,7 @@ void MyHashTable::rehash() {
     }
 }
 
-WordEntry* MyHashTable::getWordEntry(const std::string& word) const {
+WordEntry* MyHashTable::getWordEntry(const string& word) const {
     const MyLinkedList<WordEntry*>& chain = buckets[getHashIndex(word)];
     for (WordEntry* e : chain) {
         if (e->getWord() == word) return e;
@@ -31,7 +33,7 @@ WordEntry* MyHashTable::getWordEntry(const std::string& word) const {
     return nullptr;
 }
 
-WordEntry* MyHashTable::getOrCreate(const std::string& word) {
+WordEntry* MyHashTable::getOrCreate(const string& word) {
     WordEntry* e = getWordEntry(word);
     if (e != nullptr) return e;
     // keep the load factor below 0.75
@@ -46,7 +48,7 @@ void MyHashTable::addPositionsForWord(const WordEntry& w) {
     getOrCreate(w.getWord())->addPositions(w.getAllPositionsForThisWord());
 }
 
-void MyHashTable::addPositionForWord(const std::string& word, const Position& p) {
+void MyHashTable::addPositionForWord(const string& word, const Position& p) {
     getOrCreate(word)->addPosition(p);
 }
 

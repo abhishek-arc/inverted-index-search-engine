@@ -4,6 +4,8 @@
 #include <string>
 #include <vector>
 
+using namespace std;
+
 // Text-processing rules from the assignment:
 //  * every word is converted to lowercase
 //  * punctuation { } [ ] < > = ( ) . , ; ' " ? # ! - : is replaced with a space
@@ -11,19 +13,19 @@
 //  * (stack, stacks), (structure, structures), (application, applications) are the same word
 namespace text {
 
-bool isConnectorWord(const std::string& lowerWord);
+bool isConnectorWord(const string& lowerWord);
 
-std::string toLower(const std::string& s);
+string toLower(const string& s);
 
 // Lowercases and maps plural forms to their singular form.
-std::string normalizeWord(const std::string& word);
+string normalizeWord(const string& word);
 
 // Replaces punctuation with spaces, splits on whitespace and lowercases each token.
 // Connector words ARE included (callers need them to count positions).
-std::vector<std::string> tokenize(const std::string& line);
+vector<string> tokenize(const string& line);
 
 // Splits on whitespace only (used for parsing action strings).
-std::vector<std::string> splitWhitespace(const std::string& line);
+vector<string> splitWhitespace(const string& line);
 
 }  // namespace text
 

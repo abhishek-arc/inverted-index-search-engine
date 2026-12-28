@@ -1,6 +1,8 @@
 #include "WordEntry.h"
 
-WordEntry::WordEntry(const std::string& word) : word(word) {}
+using namespace std;
+
+WordEntry::WordEntry(const string& word) : word(word) {}
 
 void WordEntry::addPosition(const Position& position) { positions.insert(position); }
 

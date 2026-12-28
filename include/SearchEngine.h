@@ -8,10 +8,7 @@
 #include "MySet.h"
 #include "SearchResult.h"
 
-enum class ScoringMode {
-    Positional,  // relevance = sum(1 / k^2)
-    BM25         // Okapi BM25 ranking using corpus IDF and document length normalization
-};
+using namespace std;
 
 // Interface to the search engine. Supported actions:
 //   addPage x
@@ -23,34 +20,29 @@ enum class ScoringMode {
 class SearchEngine {
 private:
     InvertedPageIndex index;
-    std::string webpagesDir;
-    std::ostream& out;
-    ScoringMode scoringMode;
+    string webpagesDir;
+    ostream& out;
 
-    void addPage(const std::vector<std::string>& args);
-    void findPagesWhichContainWord(const std::vector<std::string>& args);
-    void findPositionsOfWordInAPage(const std::vector<std::string>& args);
-    void findPagesWhichContainAllWords(const std::vector<std::string>& args);
-    void findPagesWhichContainAnyOfTheseWords(const std::vector<std::string>& args);
-    void findPagesWhichContainPhrase(const std::vector<std::string>& args);
+    void addPage(const vector<string>& args);
+    void findPagesWhichContainWord(const vector<string>& args);
+    void findPositionsOfWordInAPage(const vector<string>& args);
+    void findPagesWhichContainAllWords(const vector<string>& args);
+    void findPagesWhichContainAnyOfTheseWords(const vector<string>& args);
+    void findPagesWhichContainPhrase(const vector<string>& args);
 
     // Scores every page and returns them sorted by decreasing relevance.
-    std::vector<SearchResult> rank(const MySet<PageEntry*>& pages,
-                                   const std::vector<std::string>& words, bool isPhrase) const;
-    static std::string joinNames(const std::vector<SearchResult>& results);
-    static std::string joinWords(const std::vector<std::string>& words);
-    static std::vector<std::string> normalizeAll(const std::vector<std::string>& words);
+    vector<SearchResult> rank(const MySet<PageEntry*>& pages,
+                              const vector<string>& words, bool isPhrase) const;
+    static string joinNames(const vector<SearchResult>& results);
+    static string joinWords(const vector<string>& words);
+    static vector<string> normalizeAll(const vector<string>& words);
 
 public:
     // webpagesDir: folder that holds the webpage files.
-    explicit SearchEngine(const std::string& webpagesDir = "webpages",
-                          std::ostream& out = std::cout,
-                          ScoringMode mode = ScoringMode::Positional);
+    explicit SearchEngine(const string& webpagesDir = "webpages",
+                          ostream& out = cout);
 
-    void setScoringMode(ScoringMode mode) { scoringMode = mode; }
-    ScoringMode getScoringMode() const { return scoringMode; }
-
-    void performAction(const std::string& actionMessage);
+    void performAction(const string& actionMessage);
 };
 
 #endif

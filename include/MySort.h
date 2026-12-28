@@ -4,17 +4,19 @@
 #include <vector>
 #include "MySet.h"
 
+using namespace std;
+
 // Sorts a set of comparable objects (any type with int compareTo(const T&) const)
 // using merge sort. The returned list satisfies: if a < b then
 // list[a].compareTo(list[b]) >= 0, i.e. it is in DECREASING order.
 class MySort {
 public:
     template <class Sortable>
-    std::vector<Sortable> sortThisList(const MySet<Sortable>& listOfSortableEntries) const {
-        std::vector<Sortable> items;
+    vector<Sortable> sortThisList(const MySet<Sortable>& listOfSortableEntries) const {
+        vector<Sortable> items;
         for (const Sortable& s : listOfSortableEntries) items.push_back(s);
         if (items.size() > 1) {
-            std::vector<Sortable> buffer(items.size());
+            vector<Sortable> buffer(items.size());
             mergeSort(items, buffer, 0, items.size());
         }
         return items;
@@ -22,7 +24,7 @@ public:
 
 private:
     template <class Sortable>
-    static void mergeSort(std::vector<Sortable>& a, std::vector<Sortable>& buf, size_t lo, size_t hi) {
+    static void mergeSort(vector<Sortable>& a, vector<Sortable>& buf, size_t lo, size_t hi) {
         if (hi - lo < 2) return;
         size_t mid = lo + (hi - lo) / 2;
         mergeSort(a, buf, lo, mid);

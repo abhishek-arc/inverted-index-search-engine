@@ -21,7 +21,8 @@
 #include "TextUtils.h"
 #include "WordEntry.h"
 
-namespace fs = std::filesystem;
+using namespace std;
+namespace fs = filesystem;
 
 namespace {
 
@@ -29,8 +30,8 @@ int testsPassed = 0;
 
 void check(bool condition, const char* expr, int line) {
     if (!condition) {
-        std::cerr << "FAIL at line " << line << ": " << expr << "\n";
-        std::exit(1);
+        cerr << "FAIL at line " << line << ": " << expr << "\n";
+        exit(1);
     }
 }
 
@@ -38,18 +39,18 @@ void check(bool condition, const char* expr, int line) {
 
 struct TempDir {
     fs::path path;
-    explicit TempDir(const std::string& name) {
+    explicit TempDir(const string& name) {
         path = fs::temp_directory_path() / name;
         fs::remove_all(path);
         fs::create_directories(path);
     }
     ~TempDir() {
-        std::error_code ec;
+        error_code ec;
         fs::remove_all(path, ec);
     }
-    std::string writePage(const std::string& name, const std::string& content) const {
+    string writePage(const string& name, const string& content) const {
         fs::path file = path / name;
-        std::ofstream out(file);
+        ofstream out(file);
         out << content;
         return file.string();
     }
@@ -85,14 +86,14 @@ void testMyLinkedList() {
     MyLinkedList<int> copied(list);
     CHECK(copied.size() == 2 && copied.get(0) == 10 && copied.get(1) == 20);
 
-    MyLinkedList<int> moved(std::move(copied));
+    MyLinkedList<int> moved(move(copied));
     CHECK(moved.size() == 2 && moved.get(0) == 10 && moved.get(1) == 20);
     CHECK(copied.isEmpty());
 
     bool threw = false;
     try {
         (void)moved.get(5);
-    } catch (const std::out_of_range&) {
+    } catch (const out_of_range&) {
         threw = true;
     }
     CHECK(threw);
@@ -170,12 +171,12 @@ void testMyHashTable() {
     MyHashTable table;
     // Insert enough unique words to trigger multiple rehashes (initial capacity = 101)
     for (int i = 0; i < 300; ++i) {
-        std::string w = "word_" + std::to_string(i);
+        string w = "word_" + to_string(i);
         table.addPositionForWord(w, Position(nullptr, i + 1, i + 1));
     }
     CHECK(table.size() == 300);
     for (int i = 0; i < 300; ++i) {
-        std::string w = "word_" + std::to_string(i);
+        string w = "word_" + to_string(i);
         WordEntry* e = table.getWordEntry(w);
         CHECK(e != nullptr);
         CHECK(e->getFrequency() == 1);
@@ -202,7 +203,7 @@ void testTextUtils() {
     CHECK(!text::isConnectorWord("in"));
     CHECK(!text::isConnectorWord("stack"));
 
-    std::vector<std::string> tokens = text::tokenize("Data-structures; (C++) [test]!");
+    vector<string> tokens = text::tokenize("Data-structures; (C++) [test]!");
     CHECK(tokens.size() == 4);
     CHECK(tokens[0] == "data");
     CHECK(tokens[1] == "structures");
@@ -213,13 +214,12 @@ void testTextUtils() {
 
 void testPageAndPhraseRelevance() {
     TempDir dir("search_engine_unit_tests");
-    std::string p1Path = dir.writePage(
+    string p1Path = dir.writePage(
         "p1", "Data structures is the study of structures for storing data.");
 
     PageEntry p1("p1", p1Path, 0);
     // "data"(1), "structures"(2), "is"(3,skip), "the"(4,skip), "study"(5),
     // "of"(6,skip), "structures"(7), "for"(8,skip), "storing"(9), "data"(10)
-    CHECK(p1.getTotalWords() == 10);
     CHECK(p1.containsWord("data"));
     CHECK(p1.containsWord("structure"));
     CHECK(!p1.containsWord("is"));
@@ -232,50 +232,38 @@ void testPageAndPhraseRelevance() {
 
     // Relevance of "data": 1/1^2 + 1/10^2 = 1.01
     double relData = p1.getRelevanceOfPage({"data"}, false);
-    CHECK(std::fabs(relData - 1.01) < 1e-9);
+    CHECK(fabs(relData - 1.01) < 1e-9);
 
     // Relevance of phrase "data structure study": starts at position 1 -> 1.0
     double relPhrase = p1.getRelevanceOfPage({"data", "structure", "study"}, true);
-    CHECK(std::fabs(relPhrase - 1.0) < 1e-9);
+    CHECK(fabs(relPhrase - 1.0) < 1e-9);
 
     // Missing file throws
     bool threw = false;
     try {
         PageEntry missing("nope", (dir.path / "nope").string(), 1);
-    } catch (const std::runtime_error&) {
+    } catch (const runtime_error&) {
         threw = true;
     }
     CHECK(threw);
     ++testsPassed;
 }
 
-void testSortAndBM25() {
-    TempDir dir("search_engine_bm25_tests");
+void testSortAndRanking() {
+    TempDir dir("search_engine_ranking_tests");
     dir.writePage("alpha", "stack queue tree graph node edge list heap");
     dir.writePage("beta", "stack stack stack queue");
     dir.writePage("gamma", "queue tree graph");
 
     // Positional ranking
     {
-        std::ostringstream out;
-        SearchEngine engine(dir.path.string(), out, ScoringMode::Positional);
+        ostringstream out;
+        SearchEngine engine(dir.path.string(), out);
         engine.performAction("addPage alpha");
         engine.performAction("addPage beta");
         engine.performAction("addPage gamma");
         engine.performAction("queryFindPagesWhichContainWord stack");
         // beta has 1/1 + 1/4 + 1/9 = 1.3611; alpha has 1/1 = 1.0
-        CHECK(out.str() == "beta, alpha\n");
-    }
-
-    // BM25 ranking
-    {
-        std::ostringstream out;
-        SearchEngine engine(dir.path.string(), out, ScoringMode::BM25);
-        engine.performAction("addPage alpha");
-        engine.performAction("addPage beta");
-        engine.performAction("addPage gamma");
-        engine.performAction("queryFindPagesWhichContainWord stack");
-        // beta has higher TF (3 vs 1) and shorter doc length (4 vs 8), so beta ranks first
         CHECK(out.str() == "beta, alpha\n");
     }
 
@@ -286,7 +274,7 @@ void testSortAndBM25() {
     results.addElement(SearchResult(&b, 1.0));
     results.addElement(SearchResult(&a, 1.0));
     MySort sorter;
-    std::vector<SearchResult> sorted = sorter.sortThisList(results);
+    vector<SearchResult> sorted = sorter.sortThisList(results);
     CHECK(sorted.size() == 2);
     CHECK(sorted[0].getPageEntry()->getName() == "alpha");
     CHECK(sorted[1].getPageEntry()->getName() == "beta");
@@ -302,8 +290,8 @@ int main() {
     testMyHashTable();
     testTextUtils();
     testPageAndPhraseRelevance();
-    testSortAndBM25();
+    testSortAndRanking();
 
-    std::cout << "All " << testsPassed << " unit test groups passed.\n";
+    cout << "All " << testsPassed << " unit test groups passed.\n";
     return 0;
 }

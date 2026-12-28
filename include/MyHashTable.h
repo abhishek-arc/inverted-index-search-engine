@@ -6,19 +6,21 @@
 #include "MyLinkedList.h"
 #include "WordEntry.h"
 
+using namespace std;
+
 // Hash table (separate chaining) mapping a word to its WordEntry.
 // The table owns the WordEntry objects it stores.
 class MyHashTable {
 private:
-    std::vector<MyLinkedList<WordEntry*>> buckets;
+    vector<MyLinkedList<WordEntry*>> buckets;
     int count;
 
     static const int INITIAL_CAPACITY = 101;
 
     // Polynomial rolling hash (base 31) reduced modulo the number of buckets.
-    int getHashIndex(const std::string& str) const;
+    int getHashIndex(const string& str) const;
     void rehash();
-    WordEntry* getOrCreate(const std::string& word);
+    WordEntry* getOrCreate(const string& word);
 
 public:
     MyHashTable();
@@ -31,10 +33,10 @@ public:
     void addPositionsForWord(const WordEntry& w);
 
     // Convenience: add a single position for a word.
-    void addPositionForWord(const std::string& word, const Position& p);
+    void addPositionForWord(const string& word, const Position& p);
 
     // Returns the entry for word, or nullptr if absent.
-    WordEntry* getWordEntry(const std::string& word) const;
+    WordEntry* getWordEntry(const string& word) const;
 
     MyLinkedList<WordEntry*> getAllWordEntries() const;
 

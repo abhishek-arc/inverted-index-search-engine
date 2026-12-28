@@ -6,19 +6,21 @@
 #include "MyLinkedList.h"
 #include "Position.h"
 
+using namespace std;
+
 // For a word str, stores every position where str occurs.
 // Positions are kept in an AVL tree ordered by word index.
 class WordEntry {
 private:
-    std::string word;
+    string word;
     AVLTree positions;
 
 public:
-    explicit WordEntry(const std::string& word);
+    explicit WordEntry(const string& word);
     WordEntry(const WordEntry&) = delete;
     WordEntry& operator=(const WordEntry&) = delete;
 
-    const std::string& getWord() const { return word; }
+    const string& getWord() const { return word; }
 
     void addPosition(const Position& position);
     void addPositions(const MyLinkedList<Position>& positions);

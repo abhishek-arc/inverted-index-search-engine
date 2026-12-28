@@ -1,6 +1,6 @@
 # Inverted-Index Search Engine (C++17)
 
-A C++17 multi-document search engine built around a custom **inverted index**, **height-balanced AVL trees**, and a **separate-chaining hash table**. Supports single-word, boolean (`AND` / `OR`), and exact phrase queries with configurable **positional** ($1/k^2$) and **Okapi BM25** relevance ranking.
+A C++17 multi-document search engine built around a custom **inverted index**, **height-balanced AVL trees**, and a **separate-chaining hash table**. Supports single-word, boolean (`AND` / `OR`), and exact phrase queries ranked by **positional** ($1/k^2$) relevance.
 
 ## Architecture & Data Structures
 
@@ -14,7 +14,7 @@ All core indexing and ranking structures are implemented from scratch without ST
 | `WordEntry` | Maps a normalized term to its `AVLTree` of `Position`s | Stores both `wordIndex` (all tokens) and `termIndex` (non-connectors) |
 | `MyHashTable` | Separate chaining with base-31 rolling hash & auto-rehash (load $\le 0.75$) | $O(1)$ average word lookup/insertion |
 | `PageIndex` & `PageEntry` | Per-document tokenizer, stop-word filter, and index | $O(L)$ indexing for a document of $L$ tokens |
-| `InvertedPageIndex` | Corpus-wide index (`word -> (page, position)`) + BM25 statistics | $O(1)$ term lookup, $O(\log n)$ per-candidate phrase verification |
+| `InvertedPageIndex` | Corpus-wide index (`word -> (page, position)`) | $O(1)$ term lookup, $O(\log n)$ per-candidate phrase verification |
 | `MySort` | Stable merge sort over `SearchResult` | $O(D \log D)$ decreasing-relevance ranking with alphabetical tie-breaking |
 
 ### Text Normalization & Phrase Semantics
@@ -24,11 +24,9 @@ All core indexing and ranking structures are implemented from scratch without ST
 - **Connector-aware phrases:** Each `Position` tracks `termIndex` (counting only indexed terms), allowing phrase queries like `"data structures study"` to match `"Data structures is the study"` in $O(k \log n)$ via AVL lookup.
 
 ### Relevance Scoring
-- **Positional (default):**
-  - Term `w` on page `p`: $\sum 1/k^2$ over all 1-based positions $k$ of `w`.
-  - `AND` / `OR`: sum of single-word relevances across query terms.
-  - Phrase: $\sum 1/\ell^2$ over all starting word positions $\ell$ of the phrase.
-- **Okapi BM25 (`--bm25`):** Uses corpus IDF $\ln\!\left(\frac{N - df + 0.5}{df + 0.5} + 1\right)$ and document-length normalization ($k_1 = 1.5, b = 0.75$).
+- Term `w` on page `p`: $\sum 1/k^2$ over all 1-based positions $k$ of `w`.
+- `AND` / `OR`: sum of single-word relevances across query terms.
+- Phrase: $\sum 1/\ell^2$ over all starting word positions $\ell$ of the phrase.
 
 ## Build & Run
 
@@ -44,7 +42,7 @@ search_engine.exe tests\full\actions.txt webpages
 make test                       # build with -Wall -Wextra -Werror and run all unit & integration tests
 make asan                       # run unit tests under AddressSanitizer & UndefinedBehaviorSanitizer
 make bench                      # run synthetic corpus benchmark
-./search_engine [--bm25] [actionsFile] [webpagesDir]
+./search_engine [actionsFile] [webpagesDir]
 ```
 
 ```bash
@@ -55,7 +53,7 @@ ctest --test-dir build --output-on-failure
 
 Pass `-` as `actionsFile` for interactive stdin mode:
 ```bash
-./search_engine --bm25 - webpages
+./search_engine - webpages
 ```
 
 ## Supported Actions
@@ -85,7 +83,7 @@ Measured on a synthetic corpus of **1,000 documents × 250 words** (250,000 toke
 include/              Core headers (AVLTree, MyHashTable, MyLinkedList, MySet, MySort, ...)
 src/                  Implementations and CLI driver (main.cpp)
 tests/
-  unit_tests.cpp      Unit tests for AVL invariants, hash rehashing, sets, tokenization, BM25, sorting
+  unit_tests.cpp      Unit tests for AVL invariants, hash rehashing, sets, tokenization, sorting
   benchmark.cpp       Synthetic corpus throughput & latency benchmark
   assignment4/        Single-word query test suite
   assignment5/        Compound & phrase query test suite

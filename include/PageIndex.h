@@ -6,6 +6,8 @@
 #include "MyLinkedList.h"
 #include "WordEntry.h"
 
+using namespace std;
+
 // Index of a single webpage: one WordEntry per unique (non-connector) word.
 class PageIndex {
 private:
@@ -17,12 +19,12 @@ public:
     PageIndex& operator=(const PageIndex&) = delete;
 
     // Adds p to str's word entry, creating the entry if needed.
-    void addPositionForWord(const std::string& str, const Position& p);
+    void addPositionForWord(const string& str, const Position& p);
 
     MyLinkedList<WordEntry*> getWordEntries() const;
 
     // Returns the entry for str, or nullptr if the word is not on this page.
-    WordEntry* getWordEntry(const std::string& str) const;
+    WordEntry* getWordEntry(const string& str) const;
 };
 
 #endif

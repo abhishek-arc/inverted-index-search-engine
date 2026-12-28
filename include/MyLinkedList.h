@@ -4,6 +4,8 @@
 #include <cstddef>
 #include <stdexcept>
 
+using namespace std;
+
 // A generic singly linked list with O(1) insertion at both ends.
 template <class T>
 class MyLinkedList {
@@ -129,17 +131,17 @@ public:
     }
 
     T& getFirst() {
-        if (head == nullptr) throw std::out_of_range("MyLinkedList::getFirst on empty list");
+        if (head == nullptr) throw out_of_range("MyLinkedList::getFirst on empty list");
         return head->data;
     }
 
     T& getLast() {
-        if (tail == nullptr) throw std::out_of_range("MyLinkedList::getLast on empty list");
+        if (tail == nullptr) throw out_of_range("MyLinkedList::getLast on empty list");
         return tail->data;
     }
 
     T& get(int index) {
-        if (index < 0 || index >= count) throw std::out_of_range("MyLinkedList::get index out of range");
+        if (index < 0 || index >= count) throw out_of_range("MyLinkedList::get index out of range");
         Node* cur = head;
         for (int i = 0; i < index; ++i) cur = cur->next;
         return cur->data;

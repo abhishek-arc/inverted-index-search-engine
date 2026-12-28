@@ -3,6 +3,8 @@
 #include <cctype>
 #include <sstream>
 
+using namespace std;
+
 namespace text {
 
 namespace {
@@ -23,41 +25,41 @@ bool isPunctuation(char c) {
 
 }  // namespace
 
-bool isConnectorWord(const std::string& lowerWord) {
+bool isConnectorWord(const string& lowerWord) {
     for (const char* w : CONNECTOR_WORDS) {
         if (lowerWord == w) return true;
     }
     return false;
 }
 
-std::string toLower(const std::string& s) {
-    std::string out = s;
-    for (char& c : out) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+string toLower(const string& s) {
+    string out = s;
+    for (char& c : out) c = static_cast<char>(tolower(static_cast<unsigned char>(c)));
     return out;
 }
 
-std::string normalizeWord(const std::string& word) {
-    std::string w = toLower(word);
+string normalizeWord(const string& word) {
+    string w = toLower(word);
     if (w == "stacks") return "stack";
     if (w == "structures") return "structure";
     if (w == "applications") return "application";
     return w;
 }
 
-std::vector<std::string> tokenize(const std::string& line) {
-    std::string cleaned = line;
+vector<string> tokenize(const string& line) {
+    string cleaned = line;
     for (char& c : cleaned) {
         if (isPunctuation(c)) c = ' ';
     }
-    std::vector<std::string> tokens = splitWhitespace(cleaned);
-    for (std::string& t : tokens) t = toLower(t);
+    vector<string> tokens = splitWhitespace(cleaned);
+    for (string& t : tokens) t = toLower(t);
     return tokens;
 }
 
-std::vector<std::string> splitWhitespace(const std::string& line) {
-    std::vector<std::string> tokens;
-    std::istringstream in(line);
-    std::string tok;
+vector<string> splitWhitespace(const string& line) {
+    vector<string> tokens;
+    istringstream in(line);
+    string tok;
     while (in >> tok) tokens.push_back(tok);
     return tokens;
 }
