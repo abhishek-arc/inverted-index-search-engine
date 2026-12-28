@@ -1,6 +1,0 @@
-CompileFlags:
-  Compiler: g++
-  Add: [--target=x86_64-w64-mingw32, -std=c++17, "-IA:/INTERNSHIP/sde/Project Code/Seach-Engine-Claude/include"]
-
-Diagnostics:
-  UnusedIncludes: None

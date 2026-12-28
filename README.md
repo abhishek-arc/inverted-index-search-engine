@@ -2,6 +2,8 @@
 
 A C++17 multi-document search engine built around a custom **inverted index**, **height-balanced AVL trees**, and a **separate-chaining hash table**. Supports single-word, boolean (`AND` / `OR`), and exact phrase queries ranked by **positional** ($1/k^2$) relevance.
 
+Based on the "A Small Search Engine" assignment from COL106 (Data Structures, IIT Delhi), implemented in C++ instead of Java.
+
 ## Architecture & Data Structures
 
 All core indexing and ranking structures are implemented from scratch without STL associative containers:
@@ -69,14 +71,23 @@ Pass `-` as `actionsFile` for interactive stdin mode:
 
 ## Benchmark
 
-Measured on a synthetic corpus of **1,000 documents × 250 words** (250,000 tokens, 37 unique terms, dense posting lists across all documents) compiled with `g++ 16.1.0 -std=c++17 -O2` on Windows:
+Synthetic corpus of **1,000 documents × 250 words** (250,000 tokens, 37 unique terms, so almost every query matches almost every document). Compiled with `g++ 16.1.0 -std=c++17 -O2` on Windows; median of 3 runs with 100 queries of each type.
 
-- **Indexing throughput:** `548.64 ms` (`455,672 tokens/s`)
-- **Query latency (avg / p95 over 500 runs):**
-  - Single-word: `6.79 ms` / `8.29 ms`
-  - `AND` (2 terms): `14.49 ms` / `16.17 ms`
-  - `OR` (2 terms): `17.36 ms` / `29.16 ms`
-  - Phrase (2 terms): `19.10 ms` / `34.07 ms`
+| Measurement | Average | p95 |
+|---|---|---|
+| Single-word query | 7.4 ms | 10.9 ms |
+| `AND` query (2 terms) | 14.5 ms | 18.2 ms |
+| `OR` query (2 terms) | 14.7 ms | 18.2 ms |
+| Phrase query (2 terms) | 13.3 ms | 16.4 ms |
+
+Indexing takes about 300 ms (~840,000 tokens/s). This includes reading the files, so it can take several seconds when they are not in the disk cache.
+
+Run it with `benchmark.exe [docs] [wordsPerDoc] [queries]` (or `make bench`).
+
+## Limitations
+
+- `MySet` finds duplicates by scanning a linked list, so query time grows roughly with the square of the number of matching pages. A hash-based set would fix this.
+- The index is kept in memory only and is rebuilt on every run.
 
 ## Project Layout
 ```
@@ -88,6 +99,6 @@ tests/
   assignment4/        Single-word query test suite
   assignment5/        Compound & phrase query test suite
   full/               Full-corpus end-to-end test suite
-webpages/             Sample webpage corpus
+webpages/             Sample webpage corpus (sources listed in webpages/references)
 .github/workflows/    CI pipeline (Make, ASan/UBSan, CMake/CTest)
 ```

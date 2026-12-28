@@ -1,19 +1,24 @@
-# Compiled binaries and build directories
+# Build folders and compiled files
 build/
 *.exe
 *.out
 *.o
 *.obj
-search_engine
-unit_tests
-benchmark
-unit_tests_asan
+/search_engine
+/unit_tests
+/unit_tests_asan
+/benchmark
 
-# Test outputs
+# Output written by the test scripts
 tests/*/actual_output.txt
 
-# IDE / OS
+# Editor and tool files (specific to one computer)
+.cache/
+.clangd
+compile_commands.json
 .vscode/
 .idea/
+
+# OS files
 .DS_Store
 Thumbs.db
